@@ -14,6 +14,7 @@ A 12th grade English teacher plans from Savvas myPerspectives, in a template her
 |---|---|---|
 | Computer | Her own Mac. Foxiper's setup guide targets a MacBook Air M3 with 16 GB | Mac confirmed by you; exact model inferred from Foxiper's repo |
 | App type | Electron, plain JavaScript, no build step for development, same as Foxiper | Recommended |
+| Opening the app | A "Lesson Planner" button in Foxiper's chat box | Requested by you |
 | Foxiper connection | HTTP API on localhost, plus one new tool inside Foxiper | Recommended; needs your yes |
 | AI model | Codex CLI on her ChatGPT Plus plan, behind a replaceable adapter; OpenAI API as the fallback | Recommended |
 | Look and feel | Colorful and responsive around a calm plan page; section 3a | Requested by you; she approves a mockup first |
@@ -36,6 +37,8 @@ The brief matches the intake on grade, period length, schedule, required section
 | Template | "Yes, school requires one", as a Google Doc | File not received. Both uploads were the same intake file |
 
 ## 3. Her workflow as screens
+
+**How she gets in.** Foxiper's chat box has a "Lesson Planner" button. She presses it and the Lesson Planner opens in its own window, on the current week. If it is already open, the button brings that window forward. The app also has its own icon, so she can still plan if Foxiper isn't running.
 
 1. **Unit setup.** Choose the textbook folder and a unit PDF. The app reads the PDF and shows three sample pages beside the page numbers it detected; she confirms or corrects them. She sets start date, no-school days, and class facts (typical class size, number of sections, allowed programs). She adds her existing outline and any teacher resources. Resources can be added at any later date.
 2. **Roadmap.** One row per class day: focus, text and pages, standard, main activity, assessment, skill being built. Rows from her outline keep her wording and carry a "yours" mark. App suggestions carry a "suggested" mark and change nothing until she accepts them.
@@ -81,7 +84,7 @@ Each block also shows its name and minutes, so color never carries meaning alone
 **What keeps it professional**
 
 - One main button per screen. Everything else is quieter.
-- Animations last under 400 ms, never block typing, and turn off with the Mac's Reduce Motion setting. No sound unless she turns it on.
+- Animations last under 400 ms (the full-week celebration may take up to one second), never block typing, and turn off with the Mac's Reduce Motion setting. No sound unless she turns it on.
 - No streaks, points, badges, or reminders that she is behind.
 - Wording is plain and adult. Problems say what is wrong and how to fix it: "This quote is on p. 214, not p. 212. Use p. 214?"
 - The fox appears only as a small mark on plans that Foxiper requested. The current art shows bared teeth, which suits a desktop pet better than a planning tool.
@@ -89,7 +92,7 @@ Each block also shows its name and minutes, so color never carries meaning alone
 
 **Usability floor.** Text contrast of at least 4.5:1, full keyboard use with a visible focus ring, click targets of at least 32 px, undo for every edit, automatic saving, and no feature that appears only on hover. The strip can also be edited by typing minutes. The editor must work at 1280 px wide; below that, the textbook page becomes a slide-over panel.
 
-**Approval before code.** Build step 0 produces a clickable mockup of three screens (week view, daily editor, revise next week) with invented lesson content. She uses it for ten minutes and reacts before any screen is built for real.
+**Approval before code.** `mockup/index.html` is a clickable mockup of Foxiper's button and three screens (week view, daily editor, revise next week) with invented lesson content. It is a design reference, not the start of the app's code. She uses it for ten minutes and reacts before any screen is built for real.
 
 ## 4. Architecture
 
@@ -445,7 +448,9 @@ Fix problems before returning the JSON.
 - Drafting takes minutes, so those calls return a `job_id` at once. The Lesson Planner posts the Mac notification when it finishes.
 - One drafting job runs at a time.
 
-**Change inside Foxiper.** A new `lessons.js` holds the HTTP calls. `assistant.js` gets one `TOOLS` entry and one `runTool` case:
+**The button in Foxiper.** `chat.html` gets a "Lesson Planner" button in the `#cmds` grid beside Super Foxiper, `preload.js` exposes one call, and `main.js` runs `open` on `~/Applications/Lesson Planner.app`, the same command `macapps.js` already uses for Pages and Numbers. macOS brings the window forward if the app is running. If the app is missing, Foxiper says so in the chat. The button needs no API, so it ships in milestone 1.
+
+**Asking Foxiper in words (milestone 3).** A new `lessons.js` holds the HTTP calls. `assistant.js` gets one `TOOLS` entry and one `runTool` case:
 
 `lesson_plans({ action, unit?, date?, week_of?, text? })`, where `action` is one of `list_units`, `roadmap`, `draft_day`, `draft_week`, `revise_week`, `show`, `export`, `status`.
 
@@ -453,11 +458,11 @@ Returned plan text gets the same treatment `read_project` results get now: marke
 
 ## 8. First milestone: the unit she is about to start
 
-She can test this without Foxiper, teacher resources, or an API key.
+She can test this without teacher resources or an API key.
 
-**Included:** read one unit PDF and confirm page numbers; import her outline (Word, PDF, or pasted text) with her wording intact; view and edit the roadmap; draft one day or one week; all checks; the editor with side-by-side pages; Approve; export in her template.
+**Included:** read one unit PDF and confirm page numbers; import her outline (Word, PDF, or pasted text) with her wording intact; view and edit the roadmap; draft one day or one week; all checks; the Lesson Planner button in Foxiper; the editor with side-by-side pages; Approve; export in her template.
 
-**Left for later:** revise-next-week, skill ladder tracking, teacher resources, Foxiper, API adapter. During milestone 1 she can set a day's skill step by hand on the roadmap.
+**Left for later:** revise-next-week, skill ladder tracking, teacher resources, asking Foxiper for plans in chat, API adapter. During milestone 1 she can set a day's skill step by hand on the roadmap.
 
 **Done when:**
 
@@ -466,14 +471,14 @@ She can test this without Foxiper, teacher resources, or an API key.
 3. Five drafted days pass every check, and she would teach at least three after under 10 minutes of editing each.
 4. She teaches one and compares planned minutes with actual minutes. That sets the reading speeds.
 5. The export opens in Google Docs looking like her template.
-6. She finds her way from opening the app to an approved plan without help, and says she would enjoy using it.
+6. She finds her way from Foxiper's button to an approved plan without help, and says she would enjoy using it.
 
 ## 9. Build steps, one Claude Code session each
 
 **Milestone 1**
 
-0. Clickable mockup of the week view, daily editor, and revise screen, following section 3a. She approves the look before step 1.
-1. App shell: colors, type, and shared controls from section 3a, window, settings, storage folders, `Lesson Planner.app` built on her Mac. Check double-click launch and memory use beside Foxiper.
+0. Clickable mockup of the button, week view, daily editor, and revise screen, following section 3a. **Built: `mockup/index.html`.** She approves the look before step 1.
+1. App shell: colors, type, and shared controls from section 3a, window, settings, storage folders, `Lesson Planner.app` built on her Mac. Check double-click launch and memory use beside Foxiper. Then add the Lesson Planner button to Foxiper, in the Foxiper repo.
 2. PDF text by page, printed-page detection, three-sample confirmation, page viewer. Test on her real unit.
 3. Chunks, unit map, and OCR fallback.
 4. Quote and page checker, built before any drafting. Tests include altered words, wrong page, quotes across pages, curly quotes, and hyphenated line breaks.
@@ -527,7 +532,7 @@ She can test this without Foxiper, teacher resources, or an API key.
 
 1. Please send the school template as `.docx`. Both uploads so far were the intake questionnaire. Does it hold one day or a whole week per document?
 2. Is localhost HTTP for Foxiper acceptable? You asked to be consulted before this is settled.
-3. Which Foxiper repo runs on her Mac: `catcude/foxiper`, which I read, or `JFeelgoodOfficial/foxiper`, which its README tells people to clone? I need the right one for step 17.
+3. Which Foxiper repo runs on her Mac: `catcude/foxiper`, which I read, or `JFeelgoodOfficial/foxiper`, which its README tells people to clone? I need the right one, with push access, for the button in step 1 and the chat tool in step 17.
 4. Which unit is she starting, on what date, and what format is her outline in?
 
 **Needed during milestone 1**
