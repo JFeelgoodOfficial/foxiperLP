@@ -1,0 +1,7 @@
+// Made-up school templates for the tests: one day per document, and a weekly grid.
+const d = require('docx');
+const c = (t, o = {}) => new d.TableCell({ ...o, children: [new d.Paragraph({ children: [new d.TextRun({ text: t, bold: !!t && !o.plain, font: 'Georgia' })] })] });
+const doc = children => d.Packer.toBuffer(new d.Document({ sections: [{ headers: { default: new d.Header({ children: [new d.Paragraph('Test High School')] }) }, children }] }));
+const table = rows => new d.Table({ width: { size: 9000, type: d.WidthType.DXA }, rows: rows.map(r => new d.TableRow({ children: r })) });
+exports.daily = () => doc([new d.Paragraph('Teacher: ____'), new d.Paragraph('Date:'), table([[c('Unit'), c(''), c('Standards (TEKS)'), c('')], [c('Learning Objective'), c('[Type objective here]', { columnSpan: 3, plain: true })], [c('Bell Ringer'), c('', { columnSpan: 3 })], [c('Direct Teach'), c('', { columnSpan: 3 })], [c('Student Activities', { columnSpan: 4 })], [c('', { columnSpan: 4 })], [c('Closure / Exit Ticket'), c('', { columnSpan: 3 })], [c('Accommodations and Modifications'), c('', { columnSpan: 3 })]]), new d.Paragraph('Materials')]);
+exports.weekly = () => { const D = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']; return doc([table([[c(''), ...D.map(x => c(x))], ...['Objective', 'Warm-Up', 'Direct Instruction', 'Activities', 'Exit Ticket'].map(l => [c(l), ...D.map(() => c(''))])])]); };

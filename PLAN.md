@@ -1,6 +1,17 @@
 # Lesson Planner: PLAN.md
 
-Written 2026-12-23. Planning only; no application code exists yet.
+Written 2026-12-23 as a plan, before any code. The app has since been built from it; the code is the authority where the two differ. `AGENTS.md` says what is tested and what is left.
+
+**What changed while building**
+
+| Plan | Built |
+|---|---|
+| Milestones 1 to 3 in order | All three are in, including the OpenAI option, skill steps, added resources, and Foxiper's connection |
+| `docxtemplater` tags in the template | The app finds labeled cells itself and writes into them, so nobody edits tags. She confirms with dropdowns |
+| Section 6.4 prompt | `model/prompt.md` is the current version. Revising a week now takes two steps: decide which days change, then rewrite each one |
+| Failed checks "fail the plan" | A wrong quote, page, clock, or standard blocks approval. Homework wording and empty sections also block AI drafts from passing, but only leave a note once a plan is on her screen, since her own wording is hers |
+| Names in notes prompt a warning | Built, by looking for capitalized words that aren't in the textbook. It will miss names at the start of a sentence |
+| Practice mode | Added. It uses no AI, so every screen can be tried without an account |
 
 ## Context
 
@@ -223,7 +234,7 @@ One hazard: if iCloud's Desktop & Documents sync is on, anything there uploads t
 
 **Recommendation: `.docx`.** It works offline, needs no Google login, and keeps the plan on her machine until she uploads it. The API route needs a Google Cloud project and OAuth consent. Google's own support staff report that external apps left in "Testing" status get login tokens that expire after 7 days, and a school Workspace may block unapproved apps. What she loses is one-click export, and Google's conversion can shift table widths. If the Drive desktop app is installed, she can point the Exports folder at Drive and skip the manual upload.
 
-Filling method: during setup the app copies her template and she matches each field to a plan section once. The app puts tags in that copy and fills them with `docxtemplater`, so fonts, tables, and headers stay as the school made them. The original is never changed.
+Filling method: during setup the app copies her template and she matches each field to a plan section once. The app writes into the matched cells of that copy, so fonts, tables, and headers stay as the school made them. The original is never changed.
 
 ## 6. How plans are built
 
@@ -546,7 +557,7 @@ She can test this without teacher resources or an API key.
 
 ## 13. Where the facts came from
 
-- **Read directly:** the intake file; Foxiper's code and docs at `e24654b`; [Codex's `exec` flags in source](https://github.com/openai/codex/blob/main/codex-rs/exec/src/cli.rs); npm registry licenses (`pdfjs-dist` and `tesseract.js` Apache-2.0; `docxtemplater`, `electron`, and `electron-builder` MIT).
+- **Read directly:** the intake file; Foxiper's code and docs at `e24654b`; [Codex's `exec` flags in source](https://github.com/openai/codex/blob/main/codex-rs/exec/src/cli.rs); npm registry licenses (`pdfjs-dist` and `tesseract.js` Apache-2.0; `docx` and `electron` MIT).
 - **From search summaries, with the pages themselves unreachable from this session:** [OpenAI on data use](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance), [OpenAI file inputs](https://developers.openai.com/api/docs/guides/file-inputs), [§110.39](https://www.law.cornell.edu/regulations/texas/19-Tex-Admin-Code-SS-110-39), [August 2026 Texas Register](https://www.sos.state.tx.us/texreg/archive/August282026/Adopted%20Rules/19.EDUCATION.html), [Savvas terms](https://www.savvas.com/legal/terms-of-use), [Google token expiry thread](https://groups.google.com/g/adwords-api/c/Z_kihrf6VCE).
 - **Third-party and unconfirmed:** [API prices](https://www.morphllm.com/openai-api-pricing), [Codex sign-in guidance](https://codex.danielvaughan.com/2026/04/01/codex-cli-authentication-flows-credential-management/).
 - **My judgment:** the skill ladders, time minimums, token estimates, and the view that a local 8B model is too weak.
