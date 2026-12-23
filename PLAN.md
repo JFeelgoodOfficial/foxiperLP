@@ -16,6 +16,7 @@ A 12th grade English teacher plans from Savvas myPerspectives, in a template her
 | App type | Electron, plain JavaScript, no build step for development, same as Foxiper | Recommended |
 | Foxiper connection | HTTP API on localhost, plus one new tool inside Foxiper | Recommended; needs your yes |
 | AI model | Codex CLI on her ChatGPT Plus plan, behind a replaceable adapter; OpenAI API as the fallback | Recommended |
+| Look and feel | Colorful and responsive around a calm plan page; section 3a | Requested by you; she approves a mockup first |
 | Export | Fill a copy of her template as `.docx`; she uploads it to Drive | Recommended; layout pending the template file |
 | Standards | TEKS, English IV: 19 TAC §110.39, adopted 2017 | Confirmed by you; code list imported from TEA, never from model memory |
 | Student tech | 1:1 laptops or tablets in class | Confirmed by you; allowed programs still unknown |
@@ -42,6 +43,53 @@ The brief matches the intake on grade, period length, schedule, required section
 4. **Daily plan editor.** Her template's sections on the left, the cited textbook page on the right. Clicking a citation opens that page. Failed checks appear next to the line that caused them. "Redo this section" replaces one section without touching the others. **Approve** exists only here.
 5. **Revise next week.** She writes what happened: finished or not, what flopped, who was absent (counts, not names), skills that worked. The app shows proposed changes side by side with the current plans; she accepts or rejects each one. If she edited an exported plan in Google Docs, she can drop that `.docx` here so the revision starts from what she actually taught.
 6. **Export.** One day or a whole week, as `.docx` in her template. Unapproved plans export with `DRAFT` in the file name and at the top of the page.
+
+## 3a. Look and feel
+
+She asked for fun and professional. The fun lives in color, motion, and the way things respond; the plan itself stays calm, because she reads it at 6:30 in the morning and may show it to an administrator. If the two conflict on a screen, the plan text wins.
+
+**Idea: a well-loved teacher's copy.** Colored tabs, highlighter strokes, and notes in the margin, drawn cleanly. No chalkboards, apples, cartoon pencils, or fake paper texture.
+
+**The signature piece is the 45-minute strip.** Every plan carries a horizontal strip divided into colored blocks sized to their minutes. She drags an edge to change the timing, and the neighboring block gives up the minutes, so the total stays at 45. The same strip, smaller, appears on each week card, so she can see the shape of a week at a glance.
+
+| Block | Fill | Text on it |
+|---|---|---|
+| Warm-up | Marigold `#F6B73C` | Ink |
+| Direct instruction | Fox orange `#B4530F` | White |
+| Reading | Teal `#0F6E6C` | White |
+| Discussion or groups | Plum `#6B3F87` | White |
+| Writing or vocabulary | Sky `#A9D3EE` | Ink |
+| Exit ticket | Ink `#241B15` | White |
+| Transition | Sand `#E3D8CB` | Ink |
+
+Each block also shows its name and minutes, so color never carries meaning alone. Page background is `#FBF8F4`, cards are white, and main text is Ink. The orange and teal come from Foxiper's chat window, so the two apps look related. A dark theme uses Foxiper's own `#17120F` background and arrives in milestone 2.
+
+**Type.** Bricolage Grotesque for titles and big numbers; Source Sans 3 for everything she reads or edits, 16 px at minimum. Both are bundled so the app works offline; confirm their licenses in step 1.
+
+**Where the fun goes**
+
+| Moment | What happens |
+|---|---|
+| Opening the app | A greeting that says something useful: "Thursday is ready. Friday still needs an exit ticket" |
+| Drafting | Blocks drop into the strip one at a time as real stages finish: reading pages, drafting, checking quotes. No invented percentages |
+| A quote passes its check | A highlighter stroke sweeps across the line on the textbook page |
+| Approve | A stamp lands on the plan with a short press animation. This is the biggest moment in the app, since it belongs only to her |
+| A full week approved | The five cards gather into a stack with one small burst of color |
+| A skill step works | A tab is added to that skill's ladder |
+| Empty screens | One friendly sentence and one button that starts the work |
+
+**What keeps it professional**
+
+- One main button per screen. Everything else is quieter.
+- Animations last under 400 ms, never block typing, and turn off with the Mac's Reduce Motion setting. No sound unless she turns it on.
+- No streaks, points, badges, or reminders that she is behind.
+- Wording is plain and adult. Problems say what is wrong and how to fix it: "This quote is on p. 214, not p. 212. Use p. 214?"
+- The fox appears only as a small mark on plans that Foxiper requested. The current art shows bared teeth, which suits a desktop pet better than a planning tool.
+- Exported plans carry none of this styling. They look exactly like the school's template.
+
+**Usability floor.** Text contrast of at least 4.5:1, full keyboard use with a visible focus ring, click targets of at least 32 px, undo for every edit, automatic saving, and no feature that appears only on hover. The strip can also be edited by typing minutes. The editor must work at 1280 px wide; below that, the textbook page becomes a slide-over panel.
+
+**Approval before code.** Build step 0 produces a clickable mockup of three screens (week view, daily editor, revise next week) with invented lesson content. She uses it for ten minutes and reacts before any screen is built for real.
 
 ## 4. Architecture
 
@@ -418,12 +466,14 @@ She can test this without Foxiper, teacher resources, or an API key.
 3. Five drafted days pass every check, and she would teach at least three after under 10 minutes of editing each.
 4. She teaches one and compares planned minutes with actual minutes. That sets the reading speeds.
 5. The export opens in Google Docs looking like her template.
+6. She finds her way from opening the app to an approved plan without help, and says she would enjoy using it.
 
 ## 9. Build steps, one Claude Code session each
 
 **Milestone 1**
 
-1. App shell: window, settings, storage folders, `Lesson Planner.app` built on her Mac. Check double-click launch and memory use beside Foxiper.
+0. Clickable mockup of the week view, daily editor, and revise screen, following section 3a. She approves the look before step 1.
+1. App shell: colors, type, and shared controls from section 3a, window, settings, storage folders, `Lesson Planner.app` built on her Mac. Check double-click launch and memory use beside Foxiper.
 2. PDF text by page, printed-page detection, three-sample confirmation, page viewer. Test on her real unit.
 3. Chunks, unit map, and OCR fallback.
 4. Quote and page checker, built before any drafting. Tests include altered words, wrong page, quotes across pages, curly quotes, and hyphenated line breaks.
@@ -431,9 +481,9 @@ She can test this without Foxiper, teacher resources, or an API key.
 6. TEKS import from TEA's English IV document, with her review of the list.
 7. Outline import and roadmap screen.
 8. System prompt and daily drafting, with timing, homework, standards, and differentiation checks and one automatic retry.
-9. Daily editor: citations beside pages, redo one section, versions, Approve.
+9. Daily editor: 45-minute strip, citations beside pages, redo one section, versions, Approve.
 10. Template mapping and `.docx` export. **Blocked until the template arrives.**
-11. Week view and "Draft this week". Then she runs the acceptance list in section 8.
+11. Week view with strip cards, and "Draft this week". Then she runs the acceptance list in section 8.
 
 **Milestone 2**
 
